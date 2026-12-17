@@ -119,6 +119,3 @@ Credits
     Built on VISE by letilav0 (MIT License).
     Based on the Red Dead Redemption 2 Emote Wheel and HUD mod on Nexus Mods (emote catalog, assets, and animation conversion base).
 
-
-- Built on **[VISE](https://github.com/letilav0/VISE)** by `letilav0` (MIT License).
-- Based on the Red Dead Redemption 2 **[Emote Wheel and HUD](https://www.nexusmods.com/reddeadredemption2/mods/11628?tab=files&file_id=34928)** mod on Nexus Mods (emote catalog, assets, and animation conversion base).
