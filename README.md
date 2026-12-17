@@ -1,121 +1,224 @@
-VI Emotes
+ VI-Emotes-native (Linux)
 
-Fortnite-style emote wheel and custom skeletal pose engine for GTA VI (build 1.0.2.1) running on VODKA 0.7.6+ or larp-more-better 0.6.1+ with VISE 0.6.2+.
+A native Linux port of **[VI Emotes v1.2](https://github.com/skicarver522/VI-Emotes)**
+for **nativ64** (no Wine / Proton, no Windows `.asi` or `.dll`). It runs as a
+`LD_PRELOAD` library through the nativ64 launcher, in its own folder, separate
+from the Kerosene native port. Kerosene keeps working beside it.
 
-    Documentazione in italiano disponibile in scripts/vi_emotes/LEGGIMI.txt.
+VI Emotes is a Fortnite-style emote wheel and custom skeletal pose engine for
+GTA VI (build 1.0.2.1). This port keeps the original Luau scripts and all 129
+emote clips, and replaces the Windows parts with Linux builds:
 
-Features
+- **VISE 0.6.2** Linux core (`libvise_core.so`) and Luau plugin
+  (`libvise-luau.so`), with a native X11 overlay for `vise.ui` scripts, a
+  Linux implementation of VISE's game function hooks, and an X11 keyboard
+  fallback for `vise.input`.
+- **`libvi-emotes-pose.so`**, the Linux build of `vi-emotes-pose.asi`: the
+  pose/retarget engine, the `eval_pose`, `fast_pose`, `expressions` and
+  `cloth` hooks, the ped grid/pool lookup, and a PulseAudio music player.
 
-    129 Emotes (17 Wheel Pages) retargeted onto GTA VI's live ped skeleton via a native C++20 pose engine (vi-emotes-pose.asi), including 14 new Fortnite emotes on the first pages: Office Chariot (Experimental Prop Emote), BIRDBRAIN, Miku Miku ni Shite Ageru, Peko Rap (traversal), PINKY UP, IShowFlip, REDRED, SHE DID IT AGAIN, She Bugging (Whatchu Gonna Do), Music Box Mannequin (traversal), Cry For Me, 6 Foot 7 Foot, It's Me, and Jump.
-    Experimental Prop Emote Engine (EXP badge): spawns, ground-aligns, and live-tracks GTA VI world props directly onto the ped's real-time skeleton (SKEL_L_Thigh / SKEL_R_Thigh) with zero timer drift — debuting with Office Chariot (marked EXP / EXPERIMENTAL PROP on the wheel).
-    Zero-Stutter Emote Switching & Seamless Blends: asynchronous background WAV loader in XAudio2, 64-clip RAM cache, background wheel icon pre-warming, and eliminated crossed-arms GTA idle pose flashes between emote switches.
-    Improved Arm, Shoulder & Cloth Stability: eliminated progressive shoulder/forearm twist drift across loops and emote switches while keeping shirt sleeves and simulated cloth clean.
-    True Pause Menu Sync (Audio + Animation): built-in XAudio2 gapless intro+loop music engine with an OS-level GTA VI pause-state watcher — opening the Pause Menu freezes both the song and every dancing skeleton on the exact frame/sample and resumes in lockstep when unpaused.
-    Walking / Traversal Emotes (W or Left Stick): seamless phase-matched transitions between standing and moving clips with steady, slope-safe locomotion speed.
-    Simulated Cloth & Expressions Sync: hooks GTA VI's cloth_job (0x048B0590), crExpressions (0x0435EC20), eval_pose (0x04DA5740), and LOD fast_pose_job (0x048AB040) so clothing physics and muscle/roll helpers follow every emote cleanly.
-    Party Mode / NPC Sync (up to 500 NPCs):
-        Queries GTA VI's spatial ped grid (0x04F8D270) and CPed entity pool (g_EntityPools) with continuous 1.0 s budget-safe area rescans.
-        Interrupts active NPC scenarios/sitting/lying down, freezes synced NPCs in place, and locks AI state transitions while immediately releasing/unfreezing any NPC hit by a vehicle, damaged, ragdolled, or killed.
-        Persistent Sync: synced NPCs keep dancing even after you exit your own emote (e.g., jumping or moving) until you manually unlock them (Y / Triangle or Reset).
-    Reset / Unstuck Button: instant recovery (R on keyboard, Square / X on controller inside the wheel, or VISE menu) stops all audio, clears any stuck state, and releases all synced NPCs.
-    Seamless Cyclic Loops & Post-Pose IK Guard: C1-smooth multiplicative loop-seam closure plus Arm & Head/Look-At IK suppression so camera movement never twists arms or head.
-    Full Keyboard + Mouse & Controller Support: Fortnite-style mouse-wheel page switching, live in-game rebinding for both KB/Mouse and controller from the VISE menu, clean VISE/Kerosene input suppression while the wheel is open (L1/R1 page cycling no longer conflicts with other menus), automatic vehicle-safe wheel toggle (off in vehicles by default so it never interferes with the car radio), optional Quick-tap emote mode (off by default — hold-only wheel prevents accidental emotes in menus/phone), plus native PlayStation (DualSense / DualShock) and Xbox controller bindings.
-    Clean HUD & VISE Menu Integration (Insert > Extensions & Custom Menus > VI Emotes): wheel slow-motion and bottom status/sync popups are off by default and toggleable in the menu.
+## Features
 
-Installation
-Step 1: Install VISE 0.6.2+ (Required)
+- **129 emotes on 17 wheel pages**, retargeted onto GTA VI's live ped skeleton
+  by a native C++20 pose engine. This includes 14 Fortnite emotes on the first
+  pages: Office Chariot (experimental prop emote), BIRDBRAIN, Miku Miku ni
+  Shite Ageru, Peko Rap (traversal), PINKY UP, IShowFlip, REDRED, SHE DID IT
+  AGAIN, She Bugging (Whatchu Gonna Do), Music Box Mannequin (traversal), Cry
+  For Me, 6 Foot 7 Foot, It's Me, and Jump.
+- **Experimental prop emote engine (EXP badge)**: spawns, ground-aligns and
+  live-tracks GTA VI world props onto the ped skeleton (`SKEL_L_Thigh` /
+  `SKEL_R_Thigh`) with no timer drift. First emote: Office Chariot.
+- **Smooth emote switching**: background WAV loader, 64-clip RAM cache,
+  background wheel icon pre-warming, and no crossed-arms idle flashes between
+  emotes.
+- **Stable arms, shoulders and cloth**: no progressive shoulder/forearm twist
+  drift across loops and switches. Shirt sleeves and simulated cloth stay
+  clean.
+- **Pause menu sync (audio + animation)**: gapless intro + loop music engine
+  with a pause-state watcher. Opening the Pause Menu freezes the song and the
+  dancing skeletons on the same frame, and resumes them together.
+- **Walking / traversal emotes** (`W` or Left Stick): phase-matched changes
+  between standing and moving clips, with steady, slope-safe speed.
+- **Cloth and expression sync**: hooks GTA VI's `cloth_job` (`0x048B0590`),
+  `crExpressions` (`0x0435EC20`), `eval_pose` (`0x04DA5740`) and LOD
+  `fast_pose_job` (`0x048AB040`).
+- **Party Mode / NPC sync (up to 500 NPCs)**: uses GTA VI's spatial ped grid
+  (`0x04F8D270`) and CPed entity pool (`g_EntityPools`) with budget-safe area
+  rescans every 1.0 s. Stops NPC scenarios, freezes synced NPCs and locks
+  their AI state. Releases any NPC hit by a vehicle, damaged, ragdolled or
+  killed. Synced NPCs keep dancing after you exit your own emote, until you
+  unlock them (`Y` / Triangle or Reset).
+- **Reset / unstuck** (`R` on keyboard, Square / X on controller inside the
+  wheel): stops all audio, clears stuck state and releases all synced NPCs.
+- **Smooth loops and IK guard**: C1-smooth loop-seam closure plus Arm and
+  Head/Look-At IK suppression, so camera movement does not twist arms or head.
+- **Keyboard, mouse and controller support**: page switching with `,` `.` /
+  `PgUp` `PgDn` or controller bumpers, and native PlayStation (DualSense /
+  DualShock) and Xbox bindings.
+- **Wheel UI on the real game screen**: drawn through an X11 overlay window
+  that is click-through, so the game keeps receiving input.
 
-    Important: vi-emotes-pose.asi requires VISE 0.6.2+ (ABI 1.7). Older VISE builds (ABI 1.6) will reject the pose plugin with abi_mismatch and fall back to basic GTA dances without custom animations.
+## Controls
 
-    Close the game and download the latest VISE-Runner-Bundle-*-windows-x64.zip from letilav0/VISE Releases.
-    Extract the VISE zip to a temporary folder (do not extract it directly on top of your runner yet).
-    Double-click Install-VISE.cmd and select your runner folder (VODKA or larp / larp-more-better):
-        The installer automatically places VISE in the right directory (the VODKA root folder, or bin/ inside larp / larp-more-better).
-        If you also use Kerosene, pick the Kerosene + VISE option inside Install-VISE.cmd so both run cleanly through VISE's ViceHook.dll bridge (Insert = VISE Menu, F4 = Kerosene).
-        Keep VISE's xinput1_4.dll in place (do not overwrite it with another loader).
+### Keyboard and mouse
 
-Step 2: Install VI Emotes
+| Input | Action |
+|---|---|
+| **Hold `B`** | Open the emote wheel (release to play the selected emote) |
+| **`1`-`8` / `0`** | Select a wheel slot / clear selection |
+| **`,` `.`** or **`PgUp` `PgDn`** | Previous / next wheel page |
+| **`Y`** | Toggle Party Mode (NPC sync on/off and unlock synced NPCs) |
+| **`R`** (wheel open) | Reset / unstuck (stop emote, music, unlock all NPCs) |
+| **`W`** | Walk during traversal emotes (marked `W` on the wheel) |
+| **`A` `S` `D` `Space`** | Exit the player emote (synced NPCs keep dancing) |
 
-    Download from the Releases page:
-        Fresh install: VI-Emotes-v1.2.zip (full package with all 129 emotes, audio, icons, and plugin).
-        Already on v1.1 / v1.1.1: VI-Emotes-v1.2-update.zip (lightweight update pack with the updated vi-emotes-pose.asi, scripts, fixed clips, and all 11 new emotes — just extract & overwrite).
-    Extract the archive directly into your VISE root folder (VODKA root, or bin/ on larp-more-better) so the files land in:
+### Controller (PlayStation / Xbox)
 
-    plugins/vi-emotes-pose.asi
-    scripts/vi_emotes.luau
-    scripts/lib/vi_emotes_rdr.luau
-    scripts/lib/vi_emotes_list.luau
-    scripts/vi_emotes/LEGGIMI.txt
-    scripts/vi_emotes/poses/*.vian
-    scripts/vi_emotes/rdr/...
-    scripts/vi_emotes/ui/...
+| Input | Action |
+|---|---|
+| **Hold D-Pad Left** | Open the emote wheel (release to play) |
+| **Right Stick** | Aim wheel slot |
+| **`L1` / `R1`** (`LB` / `RB`) | Previous / next wheel page |
+| **Circle (`B`)** | Cancel wheel |
+| **Triangle (`Y`)** | Toggle Party Mode / unlock NPCs while the wheel is open |
+| **Square (`X`)** | Reset / unstuck while the wheel is open |
+| **Left Stick** | Walk (traversal emotes) or exit the player emote |
 
-    Launch the game. Look for vi-emotes-pose: ready (..., xaudio2 music ready, pause watcher ready) and [VI Emotes] body animations: vi-emotes-pose 1.0.15 in vise.log.
+Bindings can be edited by hand in `runtime/scripts/.data/vi_emotes.json`
+(`wheel_key`, `sync_key`, `pad_button`). Party Mode limits (`sync_max`,
+`sync_radius`) are in the same file.
 
-Controls
-Keyboard & Mouse
-Input 	Action
-Hold B 	Open emote wheel (release to play selected emote)
-Tap B (optional) 	Stop player emote / replay last emote (enable Quick-tap emote in VISE menu; OFF by default)
-1–8 / Mouse 	Select wheel slot (0 clears selection)
-Mouse Wheel / , . / PgUp PgDn 	Previous / next wheel page
-Y 	Toggle Party Mode (NPC sync ON/OFF & unlock synced NPCs)
-R (while wheel is open) 	Reset / Unstuck (stop emote, music & unlock all NPCs)
-W 	Walk during traversal emotes (marked W on the wheel)
-A S D Space 	Exit player emote (synced NPCs keep dancing until unlocked)
-Controller (PlayStation / Xbox)
-Input 	Action
-Hold D-Pad Left 	Open emote wheel (release to play)
-Tap D-Pad Left (optional) 	Stop player emote / replay last emote (enable Quick-tap emote in VISE menu; OFF by default)
-Right Stick 	Aim wheel slot
-L1 / R1 (LB / RB) 	Previous / next wheel page
-Circle (B) 	Cancel wheel
-Triangle (Y) 	Toggle Party Mode / unlock NPCs while wheel is open
-Square (X) 	Reset / Unstuck while wheel is open
-Left Stick 	Walk (traversal emotes) or exit player emote
+## Requirements
 
-Custom bindings can be changed directly in-game via Insert -> Extensions & Custom Menus -> VI Emotes -> Wheel key (KB/Mouse) / Wheel button (Pad) (ESC cancels, Backspace resets to default), or edited in scripts/.data/vi_emotes.json (wheel_key, sync_key, pad_button). The Wheel in vehicles toggle (off by default) is also in the same menu.
-Performance / Lowering Dancing NPCs (Party Mode)
+- Linux x86-64 with X11 (the overlay and input fallback use X11; the game must
+  run on X11/XWayland).
+- **nativ64** (tested with nativ64-linux 1.7.5 and GTA VI build 1.0.2.1).
+- PulseAudio (or a PulseAudio-compatible sound server such as PipeWire's
+  `pipewire-pulse`).
+- Font `NotoSans-Regular.ttf` (`/usr/share/fonts/noto/NotoSans-Regular.ttf`).
+- For building: `g++` with C++20, `make`, `cmake` >= 3.24, `git`, `unzip`,
+  `libpulse-dev`, `libx11-dev`, `libxext-dev`.
+- **VI-Emotes v1.2** release zip, which contains the emote clips, icons and
+  WAV music: <https://github.com/skicarver522/VI-Emotes/releases> (file
+  `VI-Emotes-v1.2.zip`).
 
-By default, Party Mode (Y) recruits up to 500 NPCs within 500 m. If you experience FPS drops in crowded areas, you can lower both limits at any time:
+The large game assets are not stored in this repository.
 
-    In-game via VISE Menu: press Insert -> Extensions & Custom Menus -> VI Emotes, then adjust:
-        Max NPCs (cycles 50–500 in steps of +50; wraps back to 50 after 500)
-        NPC sync radius (cycles 50–500 m in steps of +50)
-    Custom exact values via config file: close the game and edit scripts/.data/vi_emotes.json, setting e.g. "sync_max": 25 (range 1–500) and "sync_radius": 30 (range 10–500).
+## Build and install
 
-Building from Source
+```bash
+git clone <this-repo> vi-emotes-native
+cd vi-emotes-native
 
-Requires Visual Studio 2022 Build Tools (MSVC x64) on Windows.
+# Put VI-Emotes-v1.2.zip in ~/Downloads or ./assets/
+./build.sh      # clones VISE v0.6.2, applies patches, builds core, Luau and pose plugin
+./install.sh    # extracts the VI-Emotes scripts, updates the launcher Extra line
+```
 
-cd poseplug\build
-call p.cmd
-call t.cmd
+`build.sh` accepts these environment overrides: `VISE_DIR`, `VISE_TAG`,
+`CMAKE`, `VI_EMOTES_ZIP`.
 
-    p.cmd builds vi-emotes-pose.asi (/std:c++20 /O2 /W4 /WX, static CRT).
-    t.cmd builds the offline math/retargeting test harnesses (test_core.exe and test_v3.exe).
+`install.sh` edits `~/.config/nativ64-launcher/settings.json` and backs it up
+first. It adds `runtime/libvise_core.so` to `LD_PRELOAD` and sets
+`VISE_ROOT_DIR`, while keeping all existing Extra variables (including
+Kerosene). After it finishes, **close and reopen the nativ64 launcher**, then
+press Play.
 
-Run offline tests (requires a .vian clip):
+To assemble the runtime without touching the launcher settings, use
+`./install.sh --no-launcher`.
 
-poseplug\build\test_v3.exe path\to\clip.vian
+### Manual launcher Extra line
 
-Repository Layout
+If you prefer to edit the launcher Extra line yourself, it should look like
+this (keep your existing paths):
 
-    scripts/vi_emotes.luau — Wheel UI/HUD, keyboard/mouse/controller input, traversal locomotion, audio bridge, Party Mode NPC sync, Reset/Unstuck, and VISE menu integration.
-    scripts/lib/vi_emotes_rdr.luau — 129-emote catalog metadata.
-    poseplug/src/plugin.cpp — Native VISE plugin (pose/fast-pose/expr/cloth hooks, spatial ped grid + pool scanner, mouse wheel hook, XAudio2 gapless music player, OS-level GTA VI pause-state watcher, per-slot frame dedup).
-    poseplug/src/pose_core.hpp — Pure C++20 .vian loader, C1 cyclic loop closure, RAGE skeleton retargeter, live root & missing-track FK compensation, and foot grounding.
-    poseplug/test/ — Offline mathematical verification suite.
-    converter/ — Python tools (rdr_to_vian.py, rdr_ycd.py, rdr_skel.py) for converting RDR2 .ycd emote clips into .vian.
-    third_party/vise/ — VISE C/C++ plugin SDK headers (MIT licensed).
+```
+LD_PRELOAD=/path/to/vi-emotes-native/runtime/libvise_core.so:/home/<user>/.local/share/nativ64/kerosene-native/libkerosene_native.so VISE_ROOT_DIR=/path/to/vi-emotes-native/runtime NATIV64_MODS_DIR=/home/<user>/.local/share/nativ64/mods
+```
 
-Requirements & Compatibility
+## What is in this repository
 
-    GTA VI Xbox Series X build 1.0.2.1 running on VODKA 0.7.6+ or larp-more-better 0.6.1+ (including combined VISE 0.6.2+ & Kerosene 0.13.0-alpha setups)
-    VISE 0.6.2+ (all native RVAs are signature-verified at startup before hooking; updating to VISE 0.6.2+ also resolves the earlier DX12 overlay conflict with VODKA's MFGUnlocker / XeMFG)
+```
+vi-emotes-native/
+├── build.sh                 build VISE + Luau + pose plugin, fill runtime/
+├── install.sh               extract scripts, update nativ64 launcher Extra
+├── src/
+│   ├── runtime-vise.ini     vise.ini used for the runtime
+│   ├── poseplug/            Linux port of vi-emotes-pose.asi
+│   │   ├── plugin.cpp       ported plugin source
+│   │   ├── plugin_win.cpp   upstream Windows source (reference)
+│   │   ├── pose_core.hpp    upstream pose/retarget core (one file-open edit)
+│   │   ├── win_compat.*     Win32/SEH compatibility for Linux
+│   │   └── music_pulse.inc  PulseAudio music player
+│   └── vise_patches/        VISE 0.6.2 Linux patches + apply.sh
+│       ├── adapters/linux_preload/  X11 overlay + preload core changes
+│       ├── core/                    Linux EntryHook implementation
+│       └── plugins/luau/            X11 input fallback
+├── runtime/                 assembled runtime (generated; large items ignored)
+└── dist/                    built libraries (generated)
+```
 
-Credits
+After `./build.sh`, the runtime folder looks like this:
 
-    Built on VISE by letilav0 (MIT License).
-    Based on the Red Dead Redemption 2 Emote Wheel and HUD mod on Nexus Mods (emote catalog, assets, and animation conversion base).
+```
+runtime/
+├── libvise_core.so
+├── vise.ini
+├── plugins/
+│   ├── libvise-luau.so
+│   └── libvi-emotes-pose.so
+├── profiles/
+│   ├── 1.0.2.1.json
+│   └── natives.1.0.2.1.json
+└── scripts/                 VI-Emotes v1.2 scripts + assets (not in git)
+```
 
+Logs:
+
+- `runtime/vise.log` — VISE core, plugins and script messages (look for
+  `[VI Emotes] ready` and `vi-emotes-pose: ready`).
+- `/tmp/vise-ui.log` — X11 overlay messages.
+
+## How it works
+
+- **Preload.** `libvise_core.so` starts only when the process command line
+  contains `nativ64-run.bin`. It finds the game image through `/proc/self/maps`
+  using the VISE profile `1.0.2.1`, registers the native table, loads
+  `plugins/*.so`, and hooks the game's script thread (`0x03DE2550`).
+- **Hooks.** `core/src/entry_hook.cpp` implements VISE's `EntryHook` on Linux:
+  an absolute jump through a relay mapped within ±2 GB, a trampoline built
+  from the original instructions, and an atomic 8-byte patch. The pose plugin
+  registers its four game hooks through VISE's `hooks` capability.
+- **Overlay.** The Luau script draws with `vise.ui.*`. The patched core binds
+  VISE's `vise_luau_ui_bridge_v1` to an X11 overlay window: override-redirect,
+  click-through, ARGB framebuffer over the full screen, software drawing with
+  stb_truetype/stb_image. Rendering runs on the Luau UI dispatch callback.
+- **Input.** The Luau plugin reads keyboard/mouse state from `/dev/input` when
+  readable, and otherwise from the X11 keymap (`XQueryKeymap` /
+  `XQueryPointer`), only while the game window has focus. Gamepad input uses
+  SDL3. The overlay is click-through, so the game keeps receiving input.
+- **Audio.** `music_pulse.inc` replaces XAudio2 with `libpulse-simple` on the
+  same public player API (volume in software, intro + loop, pause).
+
+## Known limitations
+
+- X11 only for the overlay and the keyboard fallback. A pure Wayland session
+  without XWayland will not draw the wheel.
+- Mouse wheel page switching from the Windows hook is not ported (keyboard
+  and controller page switching work).
+- In-game VISE settings menu (`Insert`) is not part of this port; load order
+  and keys use the script defaults (`runtime/scripts/.data/vi_emotes.json` can
+  still be edited by hand).
+- The port targets GTA VI build 1.0.2.1 on nativ64. Other builds need a new
+  VISE profile.
+
+## Credits and licenses
+
+- **VI Emotes** by skicarver522 et al. — MIT —
+  <https://github.com/skicarver522/VI-Emotes>
+- **VISE** by letilav0 — MIT — <https://github.com/letilav0/VISE>
+- **stb_image.h**, **stb_truetype.h** by Sean Barrett — public domain / MIT
+- Linux port, patches and compatibility layer in this repository — MIT
+  (see `LICENSE`).
+
+This project is not affiliated with Rockstar Games or Take-Two Interactive.
