@@ -1,7 +1,7 @@
  VI-Emotes-native (Linux)
 
 A native Linux port of **[VI Emotes v1.2](https://github.com/skicarver522/VI-Emotes)**
-for **nativ64** (no Wine / Proton, no Windows `.asi` or `.dll`). It runs as a
+for **nativ64** (no Wine / Proton, no Larp and no Windows `.asi` or `.dll`). It runs as a
 `LD_PRELOAD` library through the nativ64 launcher, in its own folder, separate
 from the Kerosene native port. Kerosene keeps working beside it.
 
